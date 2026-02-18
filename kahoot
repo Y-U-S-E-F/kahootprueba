@@ -1,0 +1,1257 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quiz interactivo (Tema 5 y Protocolos)</title>
+  <style>
+    :root{
+      --bg1:#160b2e;
+      --bg2:#0a1633;
+      --card:#0f1830cc;
+      --stroke:#ffffff1f;
+      --text:#f3f6ff;
+      --muted:#c9d3ffcc;
+
+      --red:#e21b3c;
+      --blue:#1368ce;
+      --yellow:#d89e00;
+      --green:#26890c;
+
+      --good:#4ade80;
+      --bad:#fb7185;
+
+      --shadow: 0 18px 40px rgba(0,0,0,.35);
+      --radius: 18px;
+      --radius2: 14px;
+      --focus: 0 0 0 4px rgba(99,102,241,.35);
+      font-synthesis-weight: none;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      min-height:100vh;
+      background:
+        radial-gradient(900px 700px at 10% 10%, rgba(99,102,241,.35), transparent 55%),
+        radial-gradient(900px 700px at 90% 20%, rgba(236,72,153,.28), transparent 55%),
+        radial-gradient(900px 700px at 50% 90%, rgba(34,197,94,.18), transparent 55%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:22px;
+    }
+    a{color:inherit}
+    .app{
+      width:min(980px, 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:18px 18px 14px;
+      border-bottom:1px solid var(--stroke);
+      gap:14px;
+    }
+    .brand{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+    }
+    .brand h1{
+      font-size:16px;
+      margin:0;
+      letter-spacing:.2px;
+      font-weight:780;
+    }
+    .brand p{
+      margin:0;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.2;
+    }
+    .topbar{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .pill{
+      border:1px solid var(--stroke);
+      background: rgba(0,0,0,.18);
+      color:var(--text);
+      padding:8px 10px;
+      border-radius:999px;
+      font-size:12px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .pill b{font-weight:800}
+    .btn{
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.08);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight:700;
+      letter-spacing:.2px;
+      transition: transform .08s ease, background .15s ease, border-color .15s ease;
+      user-select:none;
+    }
+    .btn:hover{transform: translateY(-1px); background: rgba(255,255,255,.10)}
+    .btn:active{transform: translateY(0px) scale(.99)}
+    .btn:focus{outline:none; box-shadow: var(--focus)}
+    .btn.primary{
+      border-color: rgba(99,102,241,.55);
+      background: rgba(99,102,241,.20);
+    }
+    .btn.danger{
+      border-color: rgba(244,63,94,.55);
+      background: rgba(244,63,94,.18);
+    }
+    .btn.ghost{
+      background: transparent;
+    }
+
+    main{padding:18px}
+    .grid{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:14px;
+    }
+    @media (max-width: 880px){
+      .grid{grid-template-columns: 1fr}
+    }
+
+    .card{
+      background: rgba(0,0,0,.20);
+      border:1px solid var(--stroke);
+      border-radius: var(--radius2);
+      padding:16px;
+    }
+    .card h2{
+      margin:0 0 8px;
+      font-size:15px;
+      font-weight:820;
+      letter-spacing:.2px;
+    }
+    .card p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.45;
+      font-size:13px;
+    }
+    .row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+    input[type="text"], input[type="number"], select{
+      width:100%;
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--stroke);
+      color:var(--text);
+      padding:11px 12px;
+      border-radius: 12px;
+      outline:none;
+      font-weight:650;
+    }
+    input:focus, select:focus{box-shadow: var(--focus)}
+    .field{flex:1; min-width: 190px}
+    .switch{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px;
+      border-radius: 12px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      user-select:none;
+      cursor:pointer;
+    }
+    .switch input{accent-color:#818cf8}
+    .small{font-size:12px; color:var(--muted); line-height:1.4}
+    .hr{height:1px; background:var(--stroke); margin:14px 0}
+
+    /* Quiz area */
+    .quizTop{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .qMeta{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .bar{
+      height:10px;
+      background: rgba(255,255,255,.08);
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid var(--stroke);
+    }
+    .bar > div{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(99,102,241,.85), rgba(34,197,94,.75));
+      transition: width .2s linear;
+    }
+    .qText{
+      font-size:18px;
+      line-height:1.25;
+      margin:0 0 10px;
+      font-weight:860;
+      letter-spacing:.1px;
+    }
+    .qCat{
+      font-size:12px;
+      color:var(--muted);
+      margin:0 0 12px;
+    }
+    .answers{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    @media (max-width: 620px){
+      .answers{grid-template-columns: 1fr}
+    }
+    .ans{
+      border:0;
+      border-radius: 16px;
+      padding:14px 14px;
+      cursor:pointer;
+      color:white;
+      font-weight:900;
+      letter-spacing:.2px;
+      min-height:60px;
+      text-align:left;
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      position:relative;
+      outline:none;
+      box-shadow: 0 12px 26px rgba(0,0,0,.25);
+      transition: transform .08s ease, filter .15s ease;
+    }
+    .ans:hover{transform: translateY(-1px)}
+    .ans:active{transform: translateY(0px) scale(.99)}
+    .ans:focus{box-shadow: 0 0 0 4px rgba(255,255,255,.22), 0 12px 26px rgba(0,0,0,.25)}
+    .ans[disabled]{cursor:not-allowed; filter: grayscale(.3) brightness(.85)}
+    .badge{
+      flex:0 0 auto;
+      width:28px;
+      height:28px;
+      border-radius:10px;
+      display:grid;
+      place-items:center;
+      background: rgba(0,0,0,.22);
+      border:1px solid rgba(255,255,255,.18);
+      font-size:12px;
+      font-weight:950;
+    }
+    .ans .txt{
+      margin-top:1px;
+      font-size:14px;
+      line-height:1.2;
+      font-weight:900;
+    }
+    .ans.red{background: linear-gradient(180deg, rgba(226,27,60,.98), rgba(172,10,36,.98))}
+    .ans.blue{background: linear-gradient(180deg, rgba(19,104,206,.98), rgba(10,74,160,.98))}
+    .ans.yellow{background: linear-gradient(180deg, rgba(216,158,0,.98), rgba(167,116,0,.98))}
+    .ans.green{background: linear-gradient(180deg, rgba(38,137,12,.98), rgba(20,99,3,.98))}
+
+    .toast{
+      border:1px solid var(--stroke);
+      background: rgba(0,0,0,.22);
+      padding:12px 12px;
+      border-radius: 14px;
+      margin-top:12px;
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+    }
+    .toast .dot{
+      width:10px; height:10px; border-radius:999px; margin-top:4px;
+      background: rgba(255,255,255,.35);
+    }
+    .toast.good .dot{background: var(--good)}
+    .toast.bad .dot{background: var(--bad)}
+    .toast h3{margin:0; font-size:13px; font-weight:900}
+    .toast p{margin:2px 0 0; font-size:12px; color:var(--muted); line-height:1.35}
+
+    .table{
+      width:100%;
+      border-collapse: collapse;
+      border:1px solid var(--stroke);
+      border-radius: 14px;
+      overflow:hidden;
+    }
+    .table th, .table td{
+      padding:10px 10px;
+      border-bottom:1px solid var(--stroke);
+      font-size:12px;
+      vertical-align:top;
+    }
+    .table th{background: rgba(255,255,255,.06); text-align:left}
+    .table tr:last-child td{border-bottom:0}
+    .tag{
+      display:inline-flex;
+      gap:6px;
+      align-items:center;
+      font-size:11px;
+      padding:6px 8px;
+      border-radius:999px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      font-weight:800;
+    }
+    .tag.good{border-color: rgba(74,222,128,.35); background: rgba(74,222,128,.10)}
+    .tag.bad{border-color: rgba(251,113,133,.35); background: rgba(251,113,133,.10)}
+
+    footer{
+      padding:14px 18px 18px;
+      border-top:1px solid var(--stroke);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      border:1px solid var(--stroke);
+      background: rgba(0,0,0,.20);
+      padding:4px 7px;
+      border-radius: 8px;
+      font-size:11px;
+      color:var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Quiz interactivo estilo Kahoot">
+    <header>
+      <div class="brand">
+        <h1>Cuestionario Tema 5 y Protocolos</h1>
+        <p>Preguntas 11–25 · Tipo test 4 opciones · Puntuación + temporizador</p>
+      </div>
+      <div class="topbar">
+        <div class="pill" title="Puntos acumulados"><span>Puntos</span> <b id="hudPoints">0</b></div>
+        <div class="pill" title="Aciertos"><span>Aciertos</span> <b id="hudCorrect">0</b></div>
+        <div class="pill" title="Racha"><span>Racha</span> <b id="hudStreak">0</b></div>
+        <button class="btn ghost" id="btnReset" type="button" title="Reiniciar">Reiniciar</button>
+      </div>
+    </header>
+
+    <main id="main"></main>
+
+    <footer>
+      <div class="small">
+        Atajos: <span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> <span class="kbd">4</span> para responder · <span class="kbd">Enter</span> continuar.
+      </div>
+      <div class="row">
+        <button class="btn" id="btnDownloadCSV" type="button">Descargar resultados (CSV)</button>
+        <button class="btn primary" id="btnSound" type="button" aria-pressed="false">Sonido: OFF</button>
+      </div>
+    </footer>
+  </div>
+
+<script>
+(() => {
+  const QUIZ = [
+    {
+      id: 11,
+      category: "Área de Valoración y Planificación",
+      question: "¿Qué instrumento se utiliza específicamente para valorar el área funcional (actividades de la vida diaria)?",
+      options: [
+        "La escala GDS.",
+        "El Índice de Barthel o la escala de Katz.",
+        "El cuestionario de apoyo social de Duke.",
+        "La hoja de registro de incidencias."
+      ],
+      correct: 1,
+      explanation: "Barthel y Katz son escalas clásicas para valorar autonomía en actividades básicas de la vida diaria."
+    },
+    {
+      id: 12,
+      category: "Área de Valoración y Planificación",
+      question: "En la estructura del PAI, ¿cuándo debe realizarse la primera revisión técnica de los objetivos?",
+      options: [
+        "Al año del ingreso.",
+        "Solo cuando hay una incidencia grave.",
+        "A los tres meses (revisión trimestral) o según el protocolo del centro.",
+        "Cada semana por el monitor de referencia."
+      ],
+      correct: 2,
+      explanation: "La revisión inicial suele ser trimestral (3 meses) para ajustar objetivos en función de la evolución."
+    },
+    {
+      id: 13,
+      category: "Área de Higiene y Salud",
+      question: "Según el protocolo de higiene, ¿cuál es el orden correcto para realizar el aseo en cama de un usuario?",
+      options: [
+        "Pies → Espalda → Cara → Genitales.",
+        "Ojos/Cara → Cuello/Hombros → Brazos/Manos → Tórax/Abdomen → Piernas/Pies → Espalda → Genitales.",
+        "Genitales → Pies → Cabeza → Espalda.",
+        "De abajo hacia arriba siempre para favorecer la circulación."
+      ],
+      correct: 1,
+      explanation: "Se priorizan zonas limpias a más sucias, dejando genitales para el final."
+    },
+    {
+      id: 14,
+      category: "Área de Higiene y Salud",
+      question: "¿Cuál es el objetivo principal del protocolo de salud bucodental en personas dependientes?",
+      options: [
+        "Que el usuario aprenda a usar hilo dental solo.",
+        "Mantener la integridad de la mucosa oral y prevenir infecciones o placas.",
+        "Ahorrar en gastos de dentista para la unidad.",
+        "Sustituir la limpieza profesional anual."
+      ],
+      correct: 1,
+      explanation: "La higiene oral busca prevenir lesiones, placa e infecciones, manteniendo la mucosa íntegra."
+    },
+    {
+      id: 15,
+      category: "Área de Gestión Económica",
+      question: "Según la tabla de \"La economía doméstica\", ¿qué porcentaje de los ingresos se recomienda no superar en el gasto de vivienda?",
+      options: [
+        "El 15%.",
+        "El 30-35%.",
+        "El 50%.",
+        "El 10%."
+      ],
+      correct: 1,
+      explanation: "Se recomienda que vivienda no supere aproximadamente un tercio de los ingresos (30–35%)."
+    },
+    {
+      id: 16,
+      category: "Área de Gestión Económica",
+      question: "Si Tomás tiene un saldo negativo al final de mes en su \"Ficha de control de gastos\", ¿cuál es la primera medida de gestión que debe aplicar el técnico?",
+      options: [
+        "Eliminar los gastos imprescindibles.",
+        "Revisar y suprimir los gastos clasificados como \"prescindibles\" (ocio, caprichos).",
+        "Pedir un préstamo personal inmediatamente.",
+        "Dejar de pagar la luz (gasto necesario)."
+      ],
+      correct: 1,
+      explanation: "La primera medida es ajustar gastos prescindibles antes de tocar los necesarios."
+    },
+    {
+      id: 17,
+      category: "Área de Mantenimiento y Lavandería",
+      question: "En el etiquetado de la ropa, ¿qué significa un triángulo vacío?",
+      options: [
+        "No usar plancha.",
+        "Se puede usar lejía (cloro).",
+        "Lavado en seco únicamente.",
+        "Secado en tendedero a la sombra."
+      ],
+      correct: 1,
+      explanation: "El triángulo se asocia a blanqueadores: vacío indica que se permite lejía."
+    },
+    {
+      id: 18,
+      category: "Área de Mantenimiento y Lavandería",
+      question: "¿Cómo debe ser la limpieza de los espacios comunes en una unidad donde hay riesgo de infecciones?",
+      options: [
+        "Siempre de las zonas más sucias a las más limpias.",
+        "Siempre de las zonas más limpias a las más sucias y de arriba hacia abajo.",
+        "Solo con agua caliente, sin productos químicos.",
+        "Una vez al mes a fondo es suficiente."
+      ],
+      correct: 1,
+      explanation: "Para evitar arrastre de patógenos: de limpio a sucio y de arriba hacia abajo."
+    },
+    {
+      id: 19,
+      category: "Área de Alimentación",
+      question: "¿En qué escalón de la pirámide nutricional se sitúan las carnes rojas y la bollería?",
+      options: [
+        "En la cúspide (consumo ocasional).",
+        "En la base (consumo diario).",
+        "En el centro (consumo semanal).",
+        "No aparecen en la pirámide por ser perjudiciales."
+      ],
+      correct: 0,
+      explanation: "Carnes rojas y bollería se recomiendan de consumo ocasional (parte superior)."
+    },
+    {
+      id: 20,
+      category: "Área de Alimentación",
+      question: "¿Qué técnica de seguridad alimentaria es vital al recalentar comida preparada?",
+      options: [
+        "Calentar solo la parte de arriba.",
+        "Asegurar que el centro del alimento alcance al menos 70ºC para eliminar bacterias.",
+        "Dejarlo fuera de la nevera dos horas antes de calentar.",
+        "Usar siempre el mismo recipiente de plástico."
+      ],
+      correct: 1,
+      explanation: "Recalentar hasta temperatura interna suficiente reduce el riesgo microbiológico."
+    },
+    {
+      id: 21,
+      category: "Área de Convivencia y Sexualidad",
+      question: "Ante la sospecha de un abuso sexual en la vivienda tutelada, ¿qué debe hacer el profesional según el protocolo de prevención?",
+      options: [
+        "Esperar a tener pruebas físicas definitivas.",
+        "Informar inmediatamente al responsable del centro y registrar la señal de alarma.",
+        "Hablar con el presunto agresor para convencerle de que pare.",
+        "No hacer nada si el usuario no lo cuenta explícitamente."
+      ],
+      correct: 1,
+      explanation: "Se debe activar protocolo: comunicar, registrar y proteger, sin demoras."
+    },
+    {
+      id: 22,
+      category: "Área de Convivencia y Sexualidad",
+      question: "¿Qué se entiende por \"habilidad de cortejo\" en el programa de educación sexual para Tomás?",
+      options: [
+        "Obligar a alguien a que te quiera.",
+        "Capacidad de acercamiento social respetuoso y expresión de afecto consensuado.",
+        "Técnicas de manipulación emocional.",
+        "Conductas que solo se permiten en espacios privados."
+      ],
+      correct: 1,
+      explanation: "Cortejo implica habilidades sociales, respeto y consentimiento."
+    },
+    {
+      id: 23,
+      category: "Gestión de Residuos",
+      question: "¿En qué contenedor debe depositar el grupo de Tomás los cartones de leche (briks)?",
+      options: [
+        "Azul (papel y cartón).",
+        "Amarillo (envases y plásticos).",
+        "Verde (vidrio).",
+        "Gris (resto)."
+      ],
+      correct: 1,
+      explanation: "Los briks se consideran envases y van al contenedor amarillo."
+    },
+    {
+      id: 24,
+      category: "Casos Prácticos (Ramón y Tomás)",
+      question: "¿Por qué el calzado con velcro es una medida de seguridad prioritaria para Ramón?",
+      options: [
+        "Porque su pérdida de memoria le impide recordar la secuencia de atarse los cordones, generando riesgo de caídas.",
+        "Porque son más baratos para el presupuesto.",
+        "Porque le ayudan a correr más rápido en la rampa.",
+        "Porque es una moda estética en el centro."
+      ],
+      correct: 0,
+      explanation: "El velcro reduce complejidad y riesgo (tropiezos/caídas) al evitar cordones."
+    },
+    {
+      id: 25,
+      category: "Casos Prácticos (Ramón y Tomás)",
+      question: "¿Qué documento es esencial para que el equipo interdisciplinar decida si Tomás puede quedarse definitivamente en la vivienda?",
+      options: [
+        "El contrato de alquiler.",
+        "El informe de evaluación final tras las 3 semanas de convivencia.",
+        "Su partida de nacimiento.",
+        "La lista de la compra de la primera semana."
+      ],
+      correct: 1,
+      explanation: "La decisión se basa en la evaluación final del periodo de convivencia y adaptación."
+    }
+  ];
+
+  // ----- State -----
+  const $ = (sel) => document.querySelector(sel);
+  const main = $("#main");
+  const hudPoints = $("#hudPoints");
+  const hudCorrect = $("#hudCorrect");
+  const hudStreak = $("#hudStreak");
+
+  const btnReset = $("#btnReset");
+  const btnSound = $("#btnSound");
+  const btnDownloadCSV = $("#btnDownloadCSV");
+
+  const storageKey = "quiz_tema5_state_v1";
+  const resultsKey = "quiz_tema5_results_v1";
+
+  const state = {
+    screen: "home",
+    nickname: "",
+    settings: {
+      secondsPerQuestion: 60,
+      shuffle: true,
+      basePoints: 1000,
+      streakBonus: 100,
+      showExplanation: true
+    },
+    run: {
+      idx: 0,
+      order: [],
+      startedAt: null,
+      qStartedAt: null,
+      timeLeft: 0,
+      timerId: null,
+      locked: false,
+      points: 0,
+      correct: 0,
+      streak: 0,
+      answers: [] // {qid, selected, correct, timeSpent, gained}
+    },
+    sound: {
+      enabled: false,
+      armed: false
+    }
+  };
+
+  // ----- Sound (WebAudio) -----
+  let audioCtx = null;
+  function armSound(){
+    if (state.sound.armed) return;
+    try{
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      state.sound.armed = true;
+    }catch(e){}
+  }
+  function beep(freq=660, dur=0.08, type="sine", gain=0.04){
+    if (!state.sound.enabled || !state.sound.armed || !audioCtx) return;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.value = freq;
+    g.gain.value = gain;
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    o.start();
+    o.stop(audioCtx.currentTime + dur);
+  }
+  function sfxGood(){beep(880,0.07,"triangle",0.05); setTimeout(()=>beep(1175,0.07,"triangle",0.05), 90);}
+  function sfxBad(){beep(220,0.10,"sawtooth",0.04); setTimeout(()=>beep(196,0.10,"sawtooth",0.04), 110);}
+  function sfxTick(){beep(880,0.03,"square",0.02);}
+
+  // ----- Helpers -----
+  function clamp(n,min,max){return Math.max(min, Math.min(max, n));}
+  function now(){return performance.now();}
+  function formatSec(s){return `${s}s`;}
+  function safeText(s){return String(s).replace(/[<>&]/g, (m)=>({ "<":"&lt;", ">":"&gt;", "&":"&amp;" }[m]));}
+
+  function saveState(){
+    const snapshot = {
+      nickname: state.nickname,
+      settings: state.settings,
+      soundEnabled: state.sound.enabled
+    };
+    localStorage.setItem(storageKey, JSON.stringify(snapshot));
+  }
+  function loadState(){
+    try{
+      const snap = JSON.parse(localStorage.getItem(storageKey) || "{}");
+      if (snap.nickname) state.nickname = snap.nickname;
+      if (snap.settings) state.settings = {...state.settings, ...snap.settings};
+      if (typeof snap.soundEnabled === "boolean") state.sound.enabled = snap.soundEnabled;
+    }catch(e){}
+  }
+
+  function setHUD(){
+    hudPoints.textContent = state.run.points;
+    hudCorrect.textContent = state.run.correct;
+    hudStreak.textContent = state.run.streak;
+  }
+
+  function buildOrder(){
+    state.run.order = [...Array(QUIZ.length).keys()];
+    if (state.settings.shuffle){
+      for (let i = state.run.order.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.run.order[i], state.run.order[j]] = [state.run.order[j], state.run.order[i]];
+      }
+    }
+  }
+
+  function resetRun(){
+    clearInterval(state.run.timerId);
+    state.run = {
+      idx: 0,
+      order: [],
+      startedAt: null,
+      qStartedAt: null,
+      timeLeft: state.settings.secondsPerQuestion,
+      timerId: null,
+      locked: false,
+      points: 0,
+      correct: 0,
+      streak: 0,
+      answers: []
+    };
+    buildOrder();
+    setHUD();
+  }
+
+  function currentQ(){
+    const realIndex = state.run.order[state.run.idx];
+    return QUIZ[realIndex];
+  }
+
+  function startTimer(){
+    clearInterval(state.run.timerId);
+    state.run.timeLeft = state.settings.secondsPerQuestion;
+    state.run.qStartedAt = now();
+    state.run.locked = false;
+    state.run.timerId = setInterval(() => {
+      if (state.run.locked) return;
+      state.run.timeLeft -= 1;
+
+      if (state.run.timeLeft <= 10 && state.run.timeLeft > 0) sfxTick();
+
+      renderQuizScreen(); // update time/progress
+      if (state.run.timeLeft <= 0){
+        state.run.timeLeft = 0;
+        state.run.locked = true;
+        clearInterval(state.run.timerId);
+        onAnswer(null); // no answer
+      }
+    }, 1000);
+  }
+
+  function scoreForAnswer(isCorrect){
+    const t = state.settings.secondsPerQuestion;
+    const left = clamp(state.run.timeLeft, 0, t);
+    const speedFactor = left / t; // 0..1
+    const base = state.settings.basePoints;
+    const speedPoints = Math.round(base * (0.4 + 0.6 * speedFactor)); // 40%..100%
+    const streakPoints = (state.run.streak > 0 ? state.settings.streakBonus * state.run.streak : 0);
+    return isCorrect ? (speedPoints + streakPoints) : 0;
+  }
+
+  function recordResultRow(row){
+    const all = getSavedResults();
+    all.push(row);
+    localStorage.setItem(resultsKey, JSON.stringify(all));
+  }
+
+  function getSavedResults(){
+    try{
+      return JSON.parse(localStorage.getItem(resultsKey) || "[]");
+    }catch(e){ return []; }
+  }
+
+  function downloadCSV(){
+    const rows = getSavedResults();
+    if (!rows.length){
+      alert("Aún no hay resultados guardados.");
+      return;
+    }
+    const headers = [
+      "timestamp",
+      "nickname",
+      "total_points",
+      "correct_count",
+      "total_questions",
+      "seconds_per_question",
+      "shuffle"
+    ];
+    const csv = [
+      headers.join(","),
+      ...rows.map(r => headers.map(h => JSON.stringify(r[h] ?? "")).join(","))
+    ].join("\n");
+
+    const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "resultados_quiz_tema5.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  // ----- Render screens -----
+  function renderHome(){
+    state.screen = "home";
+    saveState();
+    setHUD();
+    main.innerHTML = `
+      <div class="grid">
+        <section class="card">
+          <h2>Entrar al quiz</h2>
+          <p>Introduce tu nombre y ajusta opciones. Al empezar, verás una pregunta por pantalla con 4 respuestas, temporizador y puntos.</p>
+          <div class="hr"></div>
+          <div class="row">
+            <div class="field">
+              <label for="nick">Nombre (nickname)</label>
+              <input id="nick" type="text" maxlength="20" placeholder="Ej.: Tomás" value="${safeText(state.nickname || "")}" autocomplete="off" />
+              <div class="small" style="margin-top:8px;">Consejo: usa un nombre corto para que se vea bien en la pantalla.</div>
+            </div>
+            <div class="field">
+              <label for="sec">Tiempo por pregunta (segundos)</label>
+              <input id="sec" type="number" min="10" max="180" step="5" value="${state.settings.secondsPerQuestion}" />
+              <div class="small" style="margin-top:8px;">Recomendación: 45–60s si quieres más ritmo.</div>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:12px;">
+            <div class="switch" id="swShuffle" role="button" tabindex="0" aria-label="Barajar preguntas">
+              <input id="shuffle" type="checkbox" ${state.settings.shuffle ? "checked" : ""} />
+              <div>
+                <div style="font-weight:900;">Barajar preguntas</div>
+                <div class="small">Cambia el orden al iniciar.</div>
+              </div>
+            </div>
+            <div class="switch" id="swExplain" role="button" tabindex="0" aria-label="Mostrar explicación">
+              <input id="explain" type="checkbox" ${state.settings.showExplanation ? "checked" : ""} />
+              <div>
+                <div style="font-weight:900;">Mostrar explicación</div>
+                <div class="small">Tras responder, muestra una justificación breve.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:14px;">
+            <button class="btn primary" id="btnStart" type="button">Empezar</button>
+            <button class="btn" id="btnPractice" type="button" title="Sin puntos ni temporizador">Modo práctica</button>
+          </div>
+        </section>
+
+        <aside class="card">
+          <h2>Contenido</h2>
+          <p>15 preguntas (11–25) organizadas por áreas: valoración/PAI, higiene y salud, economía doméstica, lavandería, alimentación, convivencia/sexualidad, residuos y casos prácticos.</p>
+          <div class="hr"></div>
+          <div class="small">
+            Funciones incluidas: temporizador, puntos por velocidad, racha, feedback, revisión final y descarga de resultados.
+          </div>
+          <div class="hr"></div>
+          <h2 style="margin-top:0;">Historial (local)</h2>
+          <div id="hist"></div>
+        </aside>
+      </div>
+    `;
+
+    // history
+    const hist = $("#hist");
+    const rows = getSavedResults().slice(-6).reverse();
+    if (!rows.length){
+      hist.innerHTML = `<p class="small">Aún no hay partidas guardadas en este navegador.</p>`;
+    } else {
+      hist.innerHTML = `
+        <table class="table" aria-label="Historial de resultados">
+          <thead><tr><th>Fecha</th><th>Nombre</th><th>Puntos</th><th>Aciertos</th></tr></thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td>${safeText(new Date(r.timestamp).toLocaleString())}</td>
+                <td>${safeText(r.nickname)}</td>
+                <td>${safeText(r.total_points)}</td>
+                <td>${safeText(r.correct_count)}/${safeText(r.total_questions)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    // events
+    const nick = $("#nick");
+    const sec = $("#sec");
+    const shuffle = $("#shuffle");
+    const explain = $("#explain");
+
+    nick.addEventListener("input", () => { state.nickname = nick.value.trim(); saveState(); });
+    sec.addEventListener("input", () => {
+      const v = clamp(parseInt(sec.value || "60", 10), 10, 180);
+      state.settings.secondsPerQuestion = v;
+      saveState();
+    });
+
+    $("#swShuffle").addEventListener("click", () => { shuffle.checked = !shuffle.checked; state.settings.shuffle = shuffle.checked; saveState(); });
+    $("#swExplain").addEventListener("click", () => { explain.checked = !explain.checked; state.settings.showExplanation = explain.checked; saveState(); });
+
+    $("#btnStart").addEventListener("click", () => startGame({practice:false}));
+    $("#btnPractice").addEventListener("click", () => startGame({practice:true}));
+  }
+
+  function startGame({practice=false}){
+    armSound();
+    const nick = (state.nickname || "").trim();
+    if (!nick){
+      alert("Escribe un nombre (nickname) para empezar.");
+      return;
+    }
+    resetRun();
+    state.run.startedAt = now();
+    state.run.practice = practice;
+    renderLobby(practice);
+  }
+
+  function renderLobby(practice){
+    state.screen = "lobby";
+    setHUD();
+    main.innerHTML = `
+      <section class="card">
+        <h2>Sala</h2>
+        <p><span class="tag">${practice ? "Modo práctica" : "Modo juego"}</span> <span class="tag">Jugador: <b>${safeText(state.nickname)}</b></span></p>
+        <div class="hr"></div>
+        <p class="small">Cuando pulses “Comenzar”, aparece la primera pregunta. Si se agota el tiempo, se contará como no respondida.</p>
+        <div class="hr"></div>
+        <div class="row">
+          <button class="btn primary" id="btnGo" type="button">Comenzar</button>
+          <button class="btn" id="btnBack" type="button">Volver</button>
+        </div>
+      </section>
+    `;
+    $("#btnGo").addEventListener("click", () => {
+      state.run.idx = 0;
+      state.run.answers = [];
+      state.run.points = 0;
+      state.run.correct = 0;
+      state.run.streak = 0;
+      setHUD();
+      renderQuizScreen(true);
+      if (!practice) startTimer();
+    });
+    $("#btnBack").addEventListener("click", () => renderHome());
+  }
+
+  function renderQuizScreen(force=false){
+    state.screen = "quiz";
+    const q = currentQ();
+    const t = state.settings.secondsPerQuestion;
+    const left = clamp(state.run.timeLeft, 0, t);
+    const progress = Math.round((left / t) * 100);
+
+    const answered = state.run.answers.find(a => a.qid === q.id);
+    const locked = state.run.locked || !!answered;
+
+    const meta = `
+      <div class="quizTop">
+        <div class="qMeta">
+          <span class="tag">Pregunta <b>${state.run.idx + 1}</b>/${QUIZ.length}</span>
+          <span class="tag">${safeText(q.category)}</span>
+          <span class="tag">ID ${q.id}</span>
+        </div>
+        <div class="qMeta">
+          <span class="tag">Tiempo: <b>${state.run.practice ? "∞" : formatSec(left)}</b></span>
+        </div>
+      </div>
+      <div class="bar" aria-label="Barra de tiempo"><div style="width:${state.run.practice ? 100 : progress}%"></div></div>
+    `;
+
+    main.innerHTML = `
+      <section class="card" aria-live="polite">
+        ${meta}
+        <div class="hr"></div>
+        <p class="qCat">${safeText(q.category)}</p>
+        <h2 class="qText">${safeText(q.question)}</h2>
+
+        <div class="answers" role="group" aria-label="Respuestas">
+          ${renderAnswerBtn(0, q.options[0], "red", locked)}
+          ${renderAnswerBtn(1, q.options[1], "blue", locked)}
+          ${renderAnswerBtn(2, q.options[2], "yellow", locked)}
+          ${renderAnswerBtn(3, q.options[3], "green", locked)}
+        </div>
+
+        <div id="feedback"></div>
+
+        <div class="row" style="margin-top:14px; justify-content:space-between;">
+          <div class="small">Consejo: usa teclas 1–4 para responder.</div>
+          <div class="row">
+            <button class="btn" id="btnSkip" type="button" ${locked ? "disabled" : ""}>Saltar</button>
+            <button class="btn primary" id="btnNext" type="button" ${locked ? "" : "disabled"}>Continuar</button>
+          </div>
+        </div>
+      </section>
+    `;
+
+    // wire buttons
+    const ansButtons = [...document.querySelectorAll("button.ans")];
+    ansButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.getAttribute("data-idx"), 10);
+        onAnswer(idx);
+      });
+    });
+
+    $("#btnSkip").addEventListener("click", () => onAnswer(null));
+    $("#btnNext").addEventListener("click", () => nextQuestion());
+
+    if (force) {
+      // focus first answer for keyboard
+      setTimeout(() => ansButtons[0]?.focus(), 60);
+    }
+  }
+
+  function renderAnswerBtn(idx, text, color, locked){
+    const label = ["A","B","C","D"][idx];
+    return `
+      <button class="ans ${color}" type="button" data-idx="${idx}" ${locked ? "disabled" : ""} aria-label="Respuesta ${label}">
+        <span class="badge">${label}</span>
+        <span class="txt">${safeText(text)}</span>
+      </button>
+    `;
+  }
+
+  function onAnswer(selectedIdx){
+    const q = currentQ();
+    // prevent double
+    if (state.run.locked) return;
+    state.run.locked = true;
+    clearInterval(state.run.timerId);
+
+    const spent = state.run.practice ? 0 : Math.round((now() - state.run.qStartedAt) / 1000);
+    const isCorrect = (selectedIdx === q.correct);
+    const gained = state.run.practice ? 0 : scoreForAnswer(isCorrect);
+
+    // update streak & score
+    if (isCorrect){
+      state.run.correct += 1;
+      state.run.streak += 1;
+      state.run.points += gained;
+      sfxGood();
+    } else {
+      state.run.streak = 0;
+      sfxBad();
+    }
+
+    state.run.answers.push({
+      qid: q.id,
+      selected: selectedIdx,
+      correct: q.correct,
+      isCorrect,
+      timeSpent: spent,
+      gained
+    });
+
+    setHUD();
+    renderFeedback(q, selectedIdx, isCorrect, gained);
+    $("#btnNext").disabled = false;
+
+    // Disable answer buttons visually & mark correct/selected
+    const btns = [...document.querySelectorAll("button.ans")];
+    btns.forEach(b => b.disabled = true);
+  }
+
+  function renderFeedback(q, selectedIdx, isCorrect, gained){
+    const fb = $("#feedback");
+    const title = isCorrect ? "Correcto" : (selectedIdx === null ? "Tiempo agotado / sin respuesta" : "Incorrecto");
+    const cls = isCorrect ? "good" : "bad";
+
+    const correctText = q.options[q.correct];
+    const selectedText = (selectedIdx === null ? "—" : q.options[selectedIdx]);
+
+    const extra = state.run.practice ? "Modo práctica: no suma puntos." : `Has ganado ${gained} puntos.`;
+
+    fb.innerHTML = `
+      <div class="toast ${cls}">
+        <div class="dot" aria-hidden="true"></div>
+        <div>
+          <h3>${safeText(title)}. ${safeText(extra)}</h3>
+          <p>Tu respuesta: <b>${safeText(selectedText)}</b> · Correcta: <b>${safeText(correctText)}</b></p>
+          ${state.settings.showExplanation ? `<p>${safeText(q.explanation || "")}</p>` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  function nextQuestion(){
+    const isLast = (state.run.idx >= QUIZ.length - 1);
+    if (isLast){
+      finishGame();
+      return;
+    }
+    state.run.idx += 1;
+    state.run.locked = false;
+    renderQuizScreen(true);
+    if (!state.run.practice) startTimer();
+  }
+
+  function finishGame(){
+    state.screen = "results";
+    clearInterval(state.run.timerId);
+
+    // Save run summary to results
+    const summary = {
+      timestamp: new Date().toISOString(),
+      nickname: state.nickname,
+      total_points: state.run.points,
+      correct_count: state.run.correct,
+      total_questions: QUIZ.length,
+      seconds_per_question: state.settings.secondsPerQuestion,
+      shuffle: state.settings.shuffle
+    };
+    recordResultRow(summary);
+
+    setHUD();
+    const acc = state.run.correct;
+    const pct = Math.round((acc / QUIZ.length) * 100);
+
+    main.innerHTML = `
+      <section class="card">
+        <h2>Resultados</h2>
+        <p>
+          <span class="tag good">Aciertos: <b>${acc}</b>/${QUIZ.length} (${pct}%)</span>
+          <span class="tag">Puntos: <b>${state.run.points}</b></span>
+          <span class="tag">Jugador: <b>${safeText(state.nickname)}</b></span>
+        </p>
+        <div class="hr"></div>
+
+        <div class="row">
+          <button class="btn primary" id="btnReview" type="button">Revisar preguntas</button>
+          <button class="btn" id="btnPlayAgain" type="button">Jugar otra vez</button>
+          <button class="btn danger" id="btnClear" type="button" title="Borra historial guardado en este navegador">Borrar historial</button>
+        </div>
+
+        <div class="hr"></div>
+        <h2>Detalle rápido</h2>
+        <div class="small">En la revisión verás tu respuesta, la correcta y la explicación.</div>
+        <div style="margin-top:10px;">
+          ${renderMiniTable()}
+        </div>
+      </section>
+    `;
+
+    $("#btnReview").addEventListener("click", () => renderReview());
+    $("#btnPlayAgain").addEventListener("click", () => { resetRun(); renderLobby(state.run.practice); });
+    $("#btnClear").addEventListener("click", () => {
+      if (confirm("¿Seguro que quieres borrar el historial guardado en este navegador?")){
+        localStorage.removeItem(resultsKey);
+        alert("Historial borrado.");
+      }
+    });
+  }
+
+  function renderMiniTable(){
+    const rows = state.run.answers.map(a => {
+      const q = QUIZ.find(x => x.id === a.qid);
+      const sel = (a.selected === null ? "—" : q.options[a.selected]);
+      const cor = q.options[a.correct];
+      return `
+        <tr>
+          <td>${a.qid}</td>
+          <td>${safeText(q.category)}</td>
+          <td><span class="tag ${a.isCorrect ? "good" : "bad"}">${a.isCorrect ? "OK" : "X"}</span></td>
+          <td>${safeText(sel)}</td>
+          <td>${safeText(cor)}</td>
+          <td>${state.run.practice ? "—" : safeText(a.gained)}</td>
+        </tr>
+      `;
+    }).join("");
+
+    return `
+      <table class="table" aria-label="Detalle de respuestas">
+        <thead>
+          <tr>
+            <th>ID</th><th>Área</th><th>Resultado</th><th>Tu respuesta</th><th>Correcta</th><th>Puntos</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  function renderReview(){
+    state.screen = "review";
+    const blocks = state.run.answers.map((a, i) => {
+      const q = QUIZ.find(x => x.id === a.qid);
+      const your = (a.selected === null ? "— (sin respuesta)" : q.options[a.selected]);
+      const correct = q.options[a.correct];
+      const tagCls = a.isCorrect ? "good" : "bad";
+      const tagTxt = a.isCorrect ? "Correcta" : "Incorrecta";
+      return `
+        <div class="card" style="margin-bottom:12px;">
+          <p class="qCat">Pregunta ${i+1}/${QUIZ.length} · ${safeText(q.category)} · ID ${q.id}</p>
+          <h2 class="qText" style="font-size:16px;">${safeText(q.question)}</h2>
+          <p>
+            <span class="tag ${tagCls}">${tagTxt}</span>
+            <span class="tag">Tu respuesta: <b>${safeText(your)}</b></span>
+            <span class="tag">Correcta: <b>${safeText(correct)}</b></span>
+            ${state.run.practice ? "" : `<span class="tag">Puntos: <b>${safeText(a.gained)}</b></span>`}
+          </p>
+          ${state.settings.showExplanation ? `<p class="small" style="margin-top:8px;">${safeText(q.explanation || "")}</p>` : ""}
+        </div>
+      `;
+    }).join("");
+
+    main.innerHTML = `
+      <section class="card">
+        <h2>Revisión</h2>
+        <p>Puedes volver a jugar o descargar el CSV desde el botón inferior.</p>
+        <div class="hr"></div>
+        <div class="row">
+          <button class="btn primary" id="btnAgain" type="button">Jugar otra vez</button>
+          <button class="btn" id="btnHome" type="button">Inicio</button>
+        </div>
+      </section>
+      <div style="margin-top:12px;">${blocks}</div>
+    `;
+    $("#btnAgain").addEventListener("click", () => { resetRun(); renderLobby(state.run.practice); });
+    $("#btnHome").addEventListener("click", () => renderHome());
+  }
+
+  // ----- Global events -----
+  btnReset.addEventListener("click", () => {
+    if (confirm("¿Reiniciar y volver al inicio?")){
+      clearInterval(state.run.timerId);
+      resetRun();
+      renderHome();
+    }
+  });
+
+  btnSound.addEventListener("click", () => {
+    armSound();
+    state.sound.enabled = !state.sound.enabled;
+    btnSound.textContent = `Sonido: ${state.sound.enabled ? "ON" : "OFF"}`;
+    btnSound.setAttribute("aria-pressed", String(state.sound.enabled));
+    saveState();
+    if (state.sound.enabled) beep(660, 0.07, "triangle", 0.05);
+  });
+
+  btnDownloadCSV.addEventListener("click", () => downloadCSV());
+
+  // keyboard shortcuts
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "1" || e.key === "2" || e.key === "3" || e.key === "4"){
+      if (state.screen !== "quiz") return;
+      const idx = parseInt(e.key, 10) - 1;
+      const btn = document.querySelector(`button.ans[data-idx="${idx}"]`);
+      if (btn && !btn.disabled){
+        btn.click();
+      }
+    }
+    if (e.key === "Enter"){
+      if (state.screen === "quiz"){
+        const next = $("#btnNext");
+        if (next && !next.disabled) next.click();
+      }
+    }
+  });
+
+  // init
+  loadState();
+  btnSound.textContent = `Sonido: ${state.sound.enabled ? "ON" : "OFF"}`;
+  btnSound.setAttribute("aria-pressed", String(state.sound.enabled));
+  resetRun();
+  renderHome();
+
+})();
+</script>
+</body>
+</html>
